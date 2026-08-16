@@ -49,6 +49,11 @@
             padding: 8px 16px; border-radius: 4px; cursor: pointer; font-size: 0.85rem;
         }
         .btn-logout:hover { background: rgba(255,77,77,0.1); }
+        .btn-settings {
+            background: transparent; color: #5dade2; border: 1px solid #5dade2;
+            padding: 8px 16px; border-radius: 4px; cursor: pointer; font-size: 0.85rem;
+        }
+        .btn-settings:hover { background: rgba(93,173,226,0.1); }
 
         .total-progress-container { margin-top: 20px; width: 100%; max-width: 600px; margin-left: auto; margin-right: auto; }
         .total-label { display: flex; justify-content: space-between; font-size: 0.9rem; margin-bottom: 5px; color: #2ecc71; font-weight: bold; }
@@ -162,9 +167,7 @@
         <h1>До конца нашествия осталось</h1>
         <div id="timer">Загрузка...</div>
 
-        <div class="auth-bar" id="authBar">
-            <!-- Сюда JS вставит кнопку входа или имя пользователя -->
-        </div>
+        <div class="auth-bar" id="authBar"></div>
         
         <div class="total-progress-container" id="progressContainer" style="display:none;">
             <div class="total-label">
@@ -183,7 +186,7 @@
 
     <button class="fab-add" id="fabAdd" style="display:none;" onclick="openEditor()">+</button>
 
-    <!-- Модальное окно редактора -->
+    <!-- Модальное окно редактора карточки -->
     <div class="modal-overlay" id="editorModal">
         <div class="editor-modal">
             <h2 class="editor-title" id="modalTitle">Новая Карточка Бойца</h2>
@@ -232,18 +235,36 @@
         </div>
     </div>
 
+    <!-- Модальное окно настройки даты -->
+    <div class="modal-overlay" id="dateModal">
+        <div class="editor-modal" style="max-width: 400px;">
+            <h2 class="editor-title">⏰ Дата нашествия</h2>
+            <p style="color: var(--text-muted); font-size: 0.9rem;">Установи дату и время, до которого будет идти обратный отсчёт.</p>
+            <div class="form-group">
+                <label>Дата и время</label>
+                <input type="datetime-local" id="invasion-date" class="form-input">
+            </div>
+            <div style="display:flex; gap:10px; margin-top:20px;">
+                <button class="btn-save" onclick="saveInvasionDate()">СОХРАНИТЬ</button>
+                <button class="btn-small btn-danger" onclick="closeDateModal()" style="padding: 12px;">ОТМЕНА</button>
+            </div>
+        </div>
+    </div>
+
     <script>
         // ============ SUPABASE CONFIG ============
         const SUPABASE_URL = 'https://evddsxztwxxgdnhnwzsz.supabase.co';
-        const SUPABASE_KEY = 'sb_publishable_i_0i4FXgzBNIXWtKOEEFwA_garWZnp1';
-        const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+        const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV2ZGRzeHp0d3h4Z2RuaG53enN6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODY4NjcxNTEsImV4cCI6MjEwMjQ0MzE1MX0.e2LlqA9I5OfJFQO0pOT7T_3UVnqxAL15FAkIGa8gNrY';
+        
+        const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
         let currentUser = null;
         let squadData = [];
         let isEditing = false;
         let tempImageBase64 = '';
+        let invasionDate = new Date('August 16, 2026 23:59:59').getTime();
 
-        // Дефолтный отряд (для новых пользователей)
+        // Дефолтный отряд
         const defaultSquadData = [
             { id: 'arisa', name: 'Ариса', rank: 'Командор', role: 'Укрепление власти', image: 'https://via.placeholder.com/350x260/8b0000/fff?text=Arisa', colorStart: '#c0392b', colorEnd: '#ff4d4d', stats: [{ id: 'table', name: 'Подготовка таблицы', max: 1, subtasks: [{ id: 'if_categories', name: 'ИФ, Категории' }] }, { id: 'drafts', name: 'Наброски обязанностей', max: 13 }] },
             { id: 'izu', name: 'Изу', rank: 'Снайпер', role: 'Подготовка отчетов', image: 'https://via.placeholder.com/350x260/2980b9/fff?text=Izu', colorStart: '#2980b9', colorEnd: '#5dade2', stats: [{ id: 'deploy', name: 'Развертывание', max: 1 }, { id: 'prep', name: 'Подготовка', max: 3, subtasks: [{ id: 'nadya_events', name: 'Мероприятия Нади' }, { id: 'yulia_events', name: 'Мероприятия Юли' }, { id: 'selby_data', name: 'Анализ Данных Сельби' }] }] },
@@ -251,7 +272,6 @@
         ];
 
         // ============ ТАЙМЕР ============
-        const invasionDate = new Date('August 16, 2026 23:59:59').getTime();
         function updateTimer() {
             const now = new Date().getTime();
             const distance = invasionDate - now;
@@ -265,9 +285,42 @@
         setInterval(updateTimer, 1000);
         updateTimer();
 
+        // ============ НАСТРОЙКА ДАТЫ ============
+        window.openDateModal = function() {
+            const dateInput = document.getElementById('invasion-date');
+            const d = new Date(invasionDate);
+            const pad = n => String(n).padStart(2, '0');
+            dateInput.value = `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+            document.getElementById('dateModal').classList.add('open');
+        };
+
+        window.closeDateModal = function() {
+            document.getElementById('dateModal').classList.remove('open');
+        };
+
+        window.saveInvasionDate = async function() {
+            const val = document.getElementById('invasion-date').value;
+            if (!val) { alert('Выбери дату!'); return; }
+            invasionDate = new Date(val).getTime();
+            await saveSettingsToDb();
+            closeDateModal();
+            updateTimer();
+        };
+
+        async function saveSettingsToDb() {
+            if (!currentUser) return;
+            const { data: existing } = await sb.from('squad_data').select('id').eq('user_id', currentUser.id).single();
+            const payload = { settings: { invasionDate: invasionDate } };
+            if (existing) {
+                await sb.from('squad_data').update({ ...payload, updated_at: new Date().toISOString() }).eq('user_id', currentUser.id);
+            } else {
+                await sb.from('squad_data').insert({ user_id: currentUser.id, data: squadData, ...payload });
+            }
+        }
+
         // ============ АВТОРИЗАЦИЯ ============
         async function checkAuth() {
-            const { data: { session } } = await supabase.auth.getSession();
+            const { data: { session } } = await sb.auth.getSession();
             if (session) {
                 currentUser = session.user;
                 showApp();
@@ -293,17 +346,15 @@
         }
 
         async function signInWithGoogle() {
-            const { error } = await supabase.auth.signInWithOAuth({
+            const { error } = await sb.auth.signInWithOAuth({
                 provider: 'google',
-                options: {
-                    redirectTo: 'https://troking.github.io/task_z/'
-                }
+                options: { redirectTo: 'https://troking.github.io/task_z/' }
             });
             if (error) alert('Ошибка входа: ' + error.message);
         }
 
         async function signOut() {
-            await supabase.auth.signOut();
+            await sb.auth.signOut();
             currentUser = null;
             showLogin();
         }
@@ -312,6 +363,7 @@
             const email = currentUser.email || 'Пользователь';
             document.getElementById('authBar').innerHTML = `
                 <span class="auth-user">👤 ${email}</span>
+                <button class="btn-settings" onclick="openDateModal()">⏰ Дата нашествия</button>
                 <button class="btn-logout" onclick="signOut()">Выйти</button>
             `;
             document.getElementById('progressContainer').style.display = 'block';
@@ -319,70 +371,43 @@
             loadSquadData();
         }
 
-        // ============ РАБОТА С БАЗОЙ ДАННЫХ ============
+        // ============ РАБОТА С БАЗОЙ ============
         async function loadSquadData() {
             document.getElementById('mainContent').innerHTML = '<div class="loading">Загрузка отряда...</div>';
             
-            const { data, error } = await supabase
-                .from('squad_data')
-                .select('data')
-                .eq('user_id', currentUser.id)
-                .single();
+            const { data, error } = await sb.from('squad_data').select('*').eq('user_id', currentUser.id).single();
 
             if (error && error.code !== 'PGRST116') {
                 console.error('Ошибка загрузки:', error);
-                document.getElementById('mainContent').innerHTML = '<div class="loading">Ошибка загрузки данных</div>';
+                document.getElementById('mainContent').innerHTML = '<div class="loading">Ошибка: ' + error.message + '</div>';
                 return;
             }
 
-            if (data && data.data) {
-                squadData = data.data;
+            if (data) {
+                squadData = data.data || JSON.parse(JSON.stringify(defaultSquadData));
+                if (data.settings && data.settings.invasionDate) {
+                    invasionDate = data.settings.invasionDate;
+                }
             } else {
-                // Новый пользователь — сохраняем дефолтный отряд
                 squadData = JSON.parse(JSON.stringify(defaultSquadData));
                 await saveSquadDataToDb();
             }
 
+            updateTimer();
             renderCards();
         }
 
         async function saveSquadDataToDb() {
-            const { data: existing } = await supabase
-                .from('squad_data')
-                .select('id')
-                .eq('user_id', currentUser.id)
-                .single();
-
+            const { data: existing } = await sb.from('squad_data').select('id, settings').eq('user_id', currentUser.id).single();
+            const payload = { data: squadData };
             if (existing) {
-                await supabase.from('squad_data').update({ 
-                    data: squadData, 
-                    updated_at: new Date().toISOString() 
-                }).eq('user_id', currentUser.id);
+                await sb.from('squad_data').update({ ...payload, updated_at: new Date().toISOString() }).eq('user_id', currentUser.id);
             } else {
-                await supabase.from('squad_data').insert({ 
-                    user_id: currentUser.id, 
-                    data: squadData 
-                });
+                await sb.from('squad_data').insert({ user_id: currentUser.id, ...payload, settings: { invasionDate: invasionDate } });
             }
         }
 
         // ============ ПРОГРЕСС ============
-        function getStatValue(charId, statId) {
-            const char = squadData.find(c => c.id === charId);
-            if (!char) return 0;
-            const stat = char.stats.find(s => s.id === statId);
-            if (!stat) return 0;
-            return stat.currentValue || 0;
-        }
-
-        function setStatValue(charId, statId, value) {
-            const char = squadData.find(c => c.id === charId);
-            if (!char) return;
-            const stat = char.stats.find(s => s.id === statId);
-            if (!stat) return;
-            stat.currentValue = value;
-        }
-
         function getSubtaskState(charId, statId, subtaskId) {
             const char = squadData.find(c => c.id === charId);
             if (!char) return false;
@@ -413,7 +438,7 @@
             document.getElementById('total-percent').textContent = percentage + '%';
         }
 
-        // ============ РЕНДЕР КАРТОЧЕК ============
+        // ============ РЕНДЕР ============
         function renderCards() {
             const container = document.getElementById('mainContent');
             container.innerHTML = '<div class="squad-title">Боевой Отряд</div><div class="container" id="cardsGrid"></div>';
@@ -475,14 +500,18 @@
             if (!input || input.disabled) return;
             let newVal = parseInt(input.value) + change;
             if (newVal < 0) newVal = 0; if (newVal > max) newVal = max;
-            setStatValue(charId, statId, newVal);
+            const char = squadData.find(c => c.id === charId);
+            const stat = char.stats.find(s => s.id === statId);
+            stat.currentValue = newVal;
             updateVisuals(charId, statId, newVal, max);
             updateTotalProgress();
             await saveSquadDataToDb();
         };
 
         window.handleSlider = async function(charId, statId, value, max) {
-            setStatValue(charId, statId, parseInt(value));
+            const char = squadData.find(c => c.id === charId);
+            const stat = char.stats.find(s => s.id === statId);
+            stat.currentValue = parseInt(value);
             updateVisuals(charId, statId, parseInt(value), max);
             updateTotalProgress();
             await saveSquadDataToDb();
@@ -511,13 +540,13 @@
             let checkedCount = 0;
             stat.subtasks.forEach(subtask => { if (getSubtaskState(charId, statId, subtask.id)) checkedCount++; });
             const newValue = Math.min(checkedCount, max);
-            setStatValue(charId, statId, newValue);
+            stat.currentValue = newValue;
             updateVisuals(charId, statId, newValue, max);
             updateTotalProgress();
             await saveSquadDataToDb();
         }
 
-        // ============ CRUD КАРТОЧЕК ============
+        // ============ CRUD ============
         window.deleteCard = async function(id) {
             if(confirm('Удалить эту карточку?')) {
                 squadData = squadData.filter(c => c.id !== id);
@@ -598,10 +627,9 @@
 
         function addTaskField() {
             const container = document.getElementById('tasks-container');
-            const taskIndex = container.children.length;
             const div = document.createElement('div');
             div.className = 'task-row';
-            div.innerHTML = `<div class="task-row-header"><input type="text" class="form-input task-name" placeholder="Название задачи" style="flex:2;"><input type="number" class="form-input task-max" placeholder="Макс" style="flex:1;" value="1" min="1"><button class="btn-small btn-danger" onclick="this.parentElement.parentElement.remove()">×</button></div><div class="subtask-inputs" id="subtasks-${taskIndex}"></div><button class="btn-small" onclick="addSubtaskField(this)" style="margin-top:5px; margin-left:10px;">+ Подзадача</button>`;
+            div.innerHTML = `<div class="task-row-header"><input type="text" class="form-input task-name" placeholder="Название задачи" style="flex:2;"><input type="number" class="form-input task-max" placeholder="Макс" style="flex:1;" value="1" min="1"><button class="btn-small btn-danger" onclick="this.parentElement.parentElement.remove()">×</button></div><div class="subtask-inputs"></div><button class="btn-small" onclick="addSubtaskField(this)" style="margin-top:5px; margin-left:10px;">+ Подзадача</button>`;
             container.appendChild(div);
         }
 
@@ -635,7 +663,6 @@
                 });
                 if (subtasks.length > 0) tMax = subtasks.length;
 
-                // Сохраняем текущий прогресс если редактируем
                 let currentValue = 0;
                 let subtaskStates = {};
                 if (isEditing) {
