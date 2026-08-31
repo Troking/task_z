@@ -11,8 +11,11 @@
             --card-bg: #1e1e1e;
             --text-main: #e0e0e0;
             --text-muted: #a0a0a0;
-            --accent-red: #8b0000;
-            --accent-glow: #ff4d4d;
+            
+            /* Эти переменные будут меняться через JS */
+            --theme-primary: #8b0000; 
+            --theme-glow: #ff4d4d;
+            
             --bar-bg: #333;
             --total-bar-gradient: linear-gradient(90deg, #27ae60 0%, #2ecc71 100%);
             --font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
@@ -25,14 +28,22 @@
         }
 
         header {
-            text-align: center; padding: 30px 20px; border-bottom: 2px solid var(--accent-red);
+            text-align: center; padding: 30px 20px; border-bottom: 2px solid var(--theme-primary);
             width: 100%; max-width: 1200px;
             background: linear-gradient(180deg, rgba(20,0,0,1) 0%, rgba(18,18,18,1) 100%);
             box-shadow: 0 4px 15px rgba(0,0,0,0.5); box-sizing: border-box;
             position: sticky; top: 0; z-index: 100;
         }
-        h1 { margin: 0; font-size: 1.2rem; text-transform: uppercase; letter-spacing: 2px; color: var(--text-muted); }
-        #timer { font-size: 2.2rem; font-weight: bold; color: var(--accent-glow); margin-top: 10px; font-variant-numeric: tabular-nums; text-shadow: 0 0 10px rgba(255, 77, 77, 0.3); }
+        
+        /* Стили для редактируемого заголовка */
+        h1 { 
+            margin: 0; font-size: 1.2rem; text-transform: uppercase; letter-spacing: 2px; color: var(--text-muted); 
+            cursor: pointer; transition: color 0.3s;
+        }
+        h1:hover { color: #fff; }
+        h1:focus { outline: none; color: var(--theme-glow); border-bottom: 1px dashed var(--theme-glow); }
+
+        #timer { font-size: 2.2rem; font-weight: bold; color: var(--theme-glow); margin-top: 10px; font-variant-numeric: tabular-nums; text-shadow: 0 0 10px var(--theme-glow); }
 
         .auth-bar {
             margin-top: 15px; display: flex; justify-content: center; align-items: center; gap: 15px; flex-wrap: wrap;
@@ -54,13 +65,18 @@
             padding: 8px 16px; border-radius: 4px; cursor: pointer; font-size: 0.85rem;
         }
         .btn-settings:hover { background: rgba(93,173,226,0.1); }
+        .btn-theme {
+            background: transparent; color: #f1c40f; border: 1px solid #f1c40f;
+            padding: 8px 16px; border-radius: 4px; cursor: pointer; font-size: 0.85rem;
+        }
+        .btn-theme:hover { background: rgba(241, 196, 15, 0.1); }
 
         .total-progress-container { margin-top: 20px; width: 100%; max-width: 600px; margin-left: auto; margin-right: auto; }
         .total-label { display: flex; justify-content: space-between; font-size: 0.9rem; margin-bottom: 5px; color: #2ecc71; font-weight: bold; }
         .total-track { width: 100%; height: 12px; background: var(--bar-bg); border-radius: 6px; overflow: hidden; position: relative; }
         .total-fill { height: 100%; background: var(--total-bar-gradient); width: 0%; transition: width 0.3s ease; box-shadow: 0 0 10px rgba(46, 204, 113, 0.4); }
 
-        .squad-title { margin-top: 30px; font-size: 1.8rem; text-transform: uppercase; letter-spacing: 5px; border-left: 5px solid var(--accent-red); padding-left: 15px; align-self: flex-start; margin-left: 20px; }
+        .squad-title { margin-top: 30px; font-size: 1.8rem; text-transform: uppercase; letter-spacing: 5px; border-left: 5px solid var(--theme-primary); padding-left: 15px; align-self: flex-start; margin-left: 20px; }
 
         .container { display: grid; grid-template-columns: repeat(3, 1fr); gap: 25px; padding: 30px; width: 100%; max-width: 1200px; box-sizing: border-box; }
         @media (max-width: 1024px) { .container { grid-template-columns: repeat(2, 1fr); } }
@@ -70,13 +86,19 @@
             display: flex; flex-direction: column; align-items: center; justify-content: center;
             min-height: 60vh; text-align: center; padding: 40px;
         }
-        .login-screen h2 { color: var(--accent-glow); margin-bottom: 20px; }
+        .login-screen h2 { color: var(--theme-glow); margin-bottom: 20px; }
         .login-screen p { color: var(--text-muted); max-width: 500px; margin-bottom: 30px; }
 
         .card { background-color: var(--card-bg); border: 1px solid #333; border-radius: 8px; overflow: visible; box-shadow: 0 10px 20px rgba(0,0,0,0.5); transition: transform 0.2s, border-color 0.2s; display: flex; flex-direction: column; position: relative; }
         .card:hover { transform: translateY(-5px); }
+        
+        /* Стили для Drag and Drop */
+        .card.dragging { opacity: 0.5; border: 2px dashed var(--theme-glow); transform: scale(0.95); }
+        .drag-handle { cursor: grab; }
+        .drag-handle:active { cursor: grabbing; }
+
         .card-image-container { width: 100%; height: 260px; overflow: hidden; position: relative; background-color: #000; border-radius: 8px 8px 0 0; }
-        .card-image { width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; }
+        .card-image { width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; pointer-events: none; }
         .card-overlay { position: absolute; bottom: 0; left: 0; right: 0; background: linear-gradient(to top, var(--card-bg), transparent); height: 80px; pointer-events: none; }
 
         .card-actions { position: absolute; top: 10px; right: 10px; display: flex; gap: 5px; z-index: 10; opacity: 0; transition: opacity 0.2s; }
@@ -127,26 +149,26 @@
         .subtask-label { cursor: pointer; user-select: none; }
         .subtask-label.checked { text-decoration: line-through; color: #2ecc71; }
 
-        .fab-add { position: fixed; bottom: 30px; right: 30px; width: 60px; height: 60px; background: var(--accent-red); color: white; border-radius: 50%; border: none; font-size: 30px; cursor: pointer; box-shadow: 0 4px 15px rgba(139, 0, 0, 0.6); transition: transform 0.2s; z-index: 1000; display: flex; align-items: center; justify-content: center; }
+        .fab-add { position: fixed; bottom: 30px; right: 30px; width: 60px; height: 60px; background: var(--theme-primary); color: white; border-radius: 50%; border: none; font-size: 30px; cursor: pointer; box-shadow: 0 4px 15px rgba(139, 0, 0, 0.6); transition: transform 0.2s; z-index: 1000; display: flex; align-items: center; justify-content: center; }
         .fab-add:hover { transform: scale(1.1); }
 
         .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 2000; display: none; justify-content: center; align-items: center; }
         .modal-overlay.open { display: flex; }
 
         .editor-modal { background: var(--card-bg); width: 90%; max-width: 600px; max-height: 90vh; overflow-y: auto; padding: 25px; border-radius: 8px; border: 1px solid #444; box-shadow: 0 0 30px rgba(0,0,0,0.8); }
-        .editor-title { margin-top: 0; color: var(--accent-glow); border-bottom: 1px solid #333; padding-bottom: 10px; }
+        .editor-title { margin-top: 0; color: var(--theme-glow); border-bottom: 1px solid #333; padding-bottom: 10px; }
         
         .form-group { margin-bottom: 15px; }
         .form-group label { display: block; margin-bottom: 5px; color: var(--text-muted); font-size: 0.9rem; }
         .form-input { width: 100%; padding: 10px; background: #121212; border: 1px solid #333; color: white; border-radius: 4px; box-sizing: border-box; }
-        .form-input:focus { outline: none; border-color: var(--accent-red); }
+        .form-input:focus { outline: none; border-color: var(--theme-primary); }
         
         .color-picker-wrapper { display: flex; gap: 10px; align-items: center; }
         input[type="color"] { width: 50px; height: 40px; border: none; background: none; cursor: pointer; }
 
         .task-builder { background: #181818; padding: 15px; border-radius: 6px; border: 1px dashed #444; margin-top: 20px; }
         .task-list-editor { margin-top: 10px; }
-        .task-row { background: #222; padding: 10px; margin-bottom: 10px; border-radius: 4px; border-left: 3px solid var(--accent-red); }
+        .task-row { background: #222; padding: 10px; margin-bottom: 10px; border-radius: 4px; border-left: 3px solid var(--theme-primary); }
         .task-row-header { display: flex; gap: 10px; margin-bottom: 8px; }
         .subtask-inputs { display: flex; flex-direction: column; gap: 5px; padding-left: 15px; border-left: 1px solid #444; margin-left: 10px; margin-top: 5px; }
         .subtask-row { display: flex; gap: 5px; align-items: center; }
@@ -155,8 +177,10 @@
         .btn-small:hover { background: #444; }
         .btn-danger { background: #500; color: #faa; }
         .btn-danger:hover { background: #700; }
-        .btn-save { width: 100%; padding: 12px; background: var(--accent-red); color: white; border: none; font-weight: bold; font-size: 1rem; cursor: pointer; margin-top: 20px; border-radius: 4px; }
-        .btn-save:hover { background: #a00000; }
+        
+        /* ИЗМЕНЕНО: Кнопка сохранения теперь зеленая */
+        .btn-save { width: 100%; padding: 12px; background: #27ae60; color: white; border: none; font-weight: bold; font-size: 1rem; cursor: pointer; margin-top: 20px; border-radius: 4px; }
+        .btn-save:hover { background: #2ecc71; }
 
         .loading { text-align: center; padding: 40px; color: var(--text-muted); }
     </style>
@@ -164,7 +188,8 @@
 <body>
 
     <header>
-        <h1>До конца нашествия осталось</h1>
+        <!-- ИЗМЕНЕНО: Добавлен contenteditable для редактирования текста -->
+        <h1 id="invasionTitle" contenteditable="true" spellcheck="false">До конца нашествия осталось</h1>
         <div id="timer">Загрузка...</div>
 
         <div class="auth-bar" id="authBar"></div>
@@ -215,7 +240,7 @@
             </div>
 
             <div class="form-group">
-                <label>Цвет акцента</label>
+                <label>Цвет акцента (личный)</label>
                 <div class="color-picker-wrapper">
                     <input type="color" id="ed-color" value="#ff4d4d">
                     <span style="font-size:0.8rem; color:#777;">Цвет полосок и рамок</span>
@@ -251,6 +276,25 @@
         </div>
     </div>
 
+    <!-- Модальное окно выбора темы -->
+    <div class="modal-overlay" id="themeModal">
+        <div class="editor-modal" style="max-width: 400px;">
+            <h2 class="editor-title">🎨 Цветовая тема</h2>
+            <p style="color: var(--text-muted); font-size: 0.9rem;">Выбери основной цвет для кнопок, рамок и акцентов интерфейса.</p>
+            <div class="form-group">
+                <label>Основной цвет</label>
+                <div class="color-picker-wrapper">
+                    <input type="color" id="theme-color-picker" value="#8b0000">
+                    <span id="theme-color-hex">#8b0000</span>
+                </div>
+            </div>
+            <div style="display:flex; gap:10px; margin-top:20px;">
+                <button class="btn-save" onclick="saveThemeColor()">ПРИМЕНИТЬ</button>
+                <button class="btn-small btn-danger" onclick="closeThemeModal()" style="padding: 12px;">ОТМЕНА</button>
+            </div>
+        </div>
+    </div>
+
     <script>
         // ============ SUPABASE CONFIG ============
         const SUPABASE_URL = 'https://evddsxztwxxgdnhnwzsz.supabase.co';
@@ -263,13 +307,15 @@
         let isEditing = false;
         let tempImageBase64 = '';
         let invasionDate = new Date('August 16, 2026 23:59:59').getTime();
+        let customHeaderTitle = 'До конца нашествия осталось';
+        let themeColor = '#8b0000';
 
         // Дефолтный отряд
         const defaultSquadData = [
-    { id: 'arisa', name: 'Ариса', rank: 'Командор', role: 'Укрепление власти', image: 'img/arisa.png', colorStart: '#c0392b', colorEnd: '#ff4d4d', stats: [{ id: 'table', name: 'Подготовка таблицы', max: 1, subtasks: [{ id: 'if_categories', name: 'ИФ, Категории' }] }, { id: 'drafts', name: 'Наброски обязанностей', max: 13 }] },
-    { id: 'izu', name: 'Изу', rank: 'Снайпер', role: 'Подготовка отчетов', image: 'img/izu.png', colorStart: '#2980b9', colorEnd: '#5dade2', stats: [{ id: 'deploy', name: 'Развертывание', max: 1 }, { id: 'prep', name: 'Подготовка', max: 3, subtasks: [{ id: 'nadya_events', name: 'Мероприятия Нади' }, { id: 'yulia_events', name: 'Мероприятия Юли' }, { id: 'selby_data', name: 'Анализ Данных Сельби' }] }] },
-    { id: 'pan', name: 'Пан', rank: 'Технолог', role: 'Формирование базы', image: 'img/pan.png', colorStart: '#c2185b', colorEnd: '#f06292', stats: [{ id: 'deploy', name: 'Развёртывание', max: 1 }, { id: 'place_squad', name: 'Разместить отряд', max: 7, subtasks: [{ id: 'm1', name: 'Член 1' }, { id: 'm2', name: 'Член 2' }, { id: 'm3', name: 'Член 3' }] }] }
-];
+            { id: 'arisa', name: 'Ариса', rank: 'Командор', role: 'Укрепление власти', image: 'img/arisa.png', colorStart: '#c0392b', colorEnd: '#ff4d4d', stats: [{ id: 'table', name: 'Подготовка таблицы', max: 1, subtasks: [{ id: 'if_categories', name: 'ИФ, Категории' }] }, { id: 'drafts', name: 'Наброски обязанностей', max: 13 }] },
+            { id: 'izu', name: 'Изу', rank: 'Снайпер', role: 'Подготовка отчетов', image: 'img/izu.png', colorStart: '#2980b9', colorEnd: '#5dade2', stats: [{ id: 'deploy', name: 'Развертывание', max: 1 }, { id: 'prep', name: 'Подготовка', max: 3, subtasks: [{ id: 'nadya_events', name: 'Мероприятия Нади' }, { id: 'yulia_events', name: 'Мероприятия Юли' }, { id: 'selby_data', name: 'Анализ Данных Сельби' }] }] },
+            { id: 'pan', name: 'Пан', rank: 'Технолог', role: 'Формирование базы', image: 'img/pan.png', colorStart: '#c2185b', colorEnd: '#f06292', stats: [{ id: 'deploy', name: 'Развёртывание', max: 1 }, { id: 'place_squad', name: 'Разместить отряд', max: 7, subtasks: [{ id: 'm1', name: 'Член 1' }, { id: 'm2', name: 'Член 2' }, { id: 'm3', name: 'Член 3' }] }] }
+        ];
 
         // ============ ТАЙМЕР ============
         function updateTimer() {
@@ -284,6 +330,54 @@
         }
         setInterval(updateTimer, 1000);
         updateTimer();
+
+        // ============ ТЕМА И ЗАГОЛОВОК ============
+        function applyTheme(color) {
+            themeColor = color;
+            document.documentElement.style.setProperty('--theme-primary', color);
+            // Вычисляем более светлый оттенок для свечения
+            document.documentElement.style.setProperty('--theme-glow', adjustColor(color, 60));
+            
+            // Обновляем инпуты
+            const picker = document.getElementById('theme-color-picker');
+            if(picker) picker.value = color;
+            const hexLabel = document.getElementById('theme-color-hex');
+            if(hexLabel) hexLabel.textContent = color;
+        }
+
+        window.openThemeModal = function() {
+            document.getElementById('theme-color-picker').value = themeColor;
+            document.getElementById('theme-color-hex').textContent = themeColor;
+            document.getElementById('themeModal').classList.add('open');
+        };
+
+        window.closeThemeModal = function() {
+            document.getElementById('themeModal').classList.remove('open');
+        };
+
+        window.saveThemeColor = async function() {
+            const color = document.getElementById('theme-color-picker').value;
+            applyTheme(color);
+            closeThemeModal();
+            if(currentUser) await saveSettingsToDb();
+        };
+
+        // Обработчик изменения заголовка
+        document.getElementById('invasionTitle').addEventListener('blur', async function() {
+            const newText = this.innerText.trim();
+            if (newText && newText !== customHeaderTitle) {
+                customHeaderTitle = newText;
+                if(currentUser) await saveSettingsToDb();
+            }
+        });
+        // Запрет перевода строки в заголовке
+        document.getElementById('invasionTitle').addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                this.blur();
+            }
+        });
+
 
         // ============ НАСТРОЙКА ДАТЫ ============
         window.openDateModal = function() {
@@ -310,7 +404,13 @@
         async function saveSettingsToDb() {
             if (!currentUser) return;
             const { data: existing } = await sb.from('squad_data').select('id').eq('user_id', currentUser.id).single();
-            const payload = { settings: { invasionDate: invasionDate } };
+            const payload = { 
+                settings: { 
+                    invasionDate: invasionDate,
+                    headerTitle: customHeaderTitle,
+                    themeColor: themeColor
+                } 
+            };
             if (existing) {
                 await sb.from('squad_data').update({ ...payload, updated_at: new Date().toISOString() }).eq('user_id', currentUser.id);
             } else {
@@ -348,7 +448,7 @@
         async function signInWithGoogle() {
             const { error } = await sb.auth.signInWithOAuth({
                 provider: 'google',
-                options: { redirectTo: 'https://troking.github.io/task_z/' }
+                options: { redirectTo: window.location.href.split('#')[0] }
             });
             if (error) alert('Ошибка входа: ' + error.message);
         }
@@ -363,7 +463,8 @@
             const email = currentUser.email || 'Пользователь';
             document.getElementById('authBar').innerHTML = `
                 <span class="auth-user">👤 ${email}</span>
-                <button class="btn-settings" onclick="openDateModal()">⏰ Дата нашествия</button>
+                <button class="btn-theme" onclick="openThemeModal()">🎨 Тема</button>
+                <button class="btn-settings" onclick="openDateModal()">⏰ Дата</button>
                 <button class="btn-logout" onclick="signOut()">Выйти</button>
             `;
             document.getElementById('progressContainer').style.display = 'block';
@@ -385,8 +486,15 @@
 
             if (data) {
                 squadData = data.data || JSON.parse(JSON.stringify(defaultSquadData));
-                if (data.settings && data.settings.invasionDate) {
-                    invasionDate = data.settings.invasionDate;
+                if (data.settings) {
+                    if (data.settings.invasionDate) invasionDate = data.settings.invasionDate;
+                    if (data.settings.headerTitle) {
+                        customHeaderTitle = data.settings.headerTitle;
+                        document.getElementById('invasionTitle').innerText = customHeaderTitle;
+                    }
+                    if (data.settings.themeColor) {
+                        applyTheme(data.settings.themeColor);
+                    }
                 }
             } else {
                 squadData = JSON.parse(JSON.stringify(defaultSquadData));
@@ -403,7 +511,7 @@
             if (existing) {
                 await sb.from('squad_data').update({ ...payload, updated_at: new Date().toISOString() }).eq('user_id', currentUser.id);
             } else {
-                await sb.from('squad_data').insert({ user_id: currentUser.id, ...payload, settings: { invasionDate: invasionDate } });
+                await sb.from('squad_data').insert({ user_id: currentUser.id, ...payload, settings: { invasionDate: invasionDate, headerTitle: customHeaderTitle, themeColor: themeColor } });
             }
         }
 
@@ -446,7 +554,10 @@
 
             squadData.forEach(char => {
                 const card = document.createElement('div');
-                card.className = 'card';
+                card.className = 'card drag-handle'; // Добавлен класс для драга
+                card.setAttribute('draggable', 'true');
+                card.setAttribute('data-id', char.id);
+                
                 const cStart = char.colorStart || '#333';
                 const cEnd = char.colorEnd || '#666';
 
@@ -474,7 +585,7 @@
                 });
 
                 card.innerHTML = `${dynamicStyle}${actionsHtml}<div class="card-image-container"><img src="${char.image}" alt="${char.name}" class="card-image" onerror="this.src='https://via.placeholder.com/350x260/333/8b0000?text=NO+IMAGE'"><div class="card-overlay"></div></div><div class="card-info"><span class="char-rank">${char.rank}</span><h2 class="char-name">${char.name}</h2><div class="char-role">Роль: ${char.role}</div><div class="stats-container">${statsHtml}</div></div>`;
-                card.setAttribute('data-id', char.id);
+                
                 grid.appendChild(card);
 
                 char.stats.forEach(stat => {
@@ -482,6 +593,77 @@
                 });
             });
             updateTotalProgress();
+            initDragAndDrop();
+        }
+
+        // ============ DRAG AND DROP ЛОГИКА ============
+        function initDragAndDrop() {
+            const cards = document.querySelectorAll('.card');
+            const grid = document.getElementById('cardsGrid');
+
+            cards.forEach(card => {
+                card.addEventListener('dragstart', () => {
+                    card.classList.add('dragging');
+                });
+
+                card.addEventListener('dragend', () => {
+                    card.classList.remove('dragging');
+                    saveNewOrder();
+                });
+            });
+
+            grid.addEventListener('dragover', e => {
+                e.preventDefault();
+                const afterElement = getDragAfterElement(grid, e.clientY, e.clientX);
+                const draggable = document.querySelector('.dragging');
+                if (afterElement == null) {
+                    grid.appendChild(draggable);
+                } else {
+                    grid.insertBefore(draggable, afterElement);
+                }
+            });
+        }
+
+        function getDragAfterElement(container, y, x) {
+            const draggableElements = [...container.querySelectorAll('.card:not(.dragging)')];
+
+            return draggableElements.reduce((closest, child) => {
+                const box = child.getBoundingClientRect();
+                const offsetX = x - box.left - box.width / 2;
+                const offsetY = y - box.top - box.height / 2;
+                // Простая эвристика для сетки: проверяем дистанцию
+                const distance = Math.hypot(offsetX, offsetY);
+                
+                // Если мы "над" элементом по Y и близко по X
+                if (y < box.bottom && y > box.top && x > box.left && x < box.right) {
+                     // Это упрощенная логика, для точной сортировки в сетке лучше использовать библиотеки,
+                     // но для нативного API это рабочий компромисс.
+                     // Мы ищем элемент, перед которым нужно вставить.
+                     // Если курсор в верхней половине элемента - вставляем перед ним.
+                     if (y < box.top + box.height / 2) return child;
+                }
+                return closest;
+            }, null);
+        }
+
+        async function saveNewOrder() {
+            const grid = document.getElementById('cardsGrid');
+            const newOrderIds = [...grid.children].map(card => card.getAttribute('data-id'));
+            
+            // Пересобираем массив squadData в новом порядке
+            const newSquadData = [];
+            newOrderIds.forEach(id => {
+                const item = squadData.find(c => c.id === id);
+                if (item) newSquadData.push(item);
+            });
+            
+            // Добавляем элементы, которые могли не отрендериться (редкий кейс, но для безопасности)
+            squadData.forEach(item => {
+                if (!newOrderIds.includes(item.id)) newSquadData.push(item);
+            });
+
+            squadData = newSquadData;
+            await saveSquadDataToDb();
         }
 
         // ============ ВЗАИМОДЕЙСТВИЕ ============
